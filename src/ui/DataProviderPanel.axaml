@@ -8,13 +8,14 @@
     <UserControl.Template>
         <ControlTemplate>
 
-            <Border IsVisible="{TemplateBinding IsVisible}" CornerRadius="16" Background="Violet">
+            <Border IsVisible="{TemplateBinding IsVisible}" CornerRadius="16" Background="#3d2e58">
                 <Grid>
 
                     <Grid.RowDefinitions>
                         <RowDefinition Height="*" />
                         <RowDefinition Height="*" />
                         <RowDefinition Height="3*" />
+                        <RowDefinition Height="*" />
                         <RowDefinition Height="2*" />
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
@@ -32,9 +33,11 @@
 
                     <ContentPresenter Grid.Row="2" Content="{TemplateBinding Content}" />
 
-                    <TextBlock Grid.Row="3" Text="feedback" />
+                    <TextBlock Grid.Row="3" Text="{TemplateBinding Description}" />
 
-                    <Button Grid.Row="4" Command="{TemplateBinding Command}">
+                    <TextBlock Grid.Row="4" Text="feedback" />
+
+                    <Button Grid.Row="5" Command="{TemplateBinding Command}">
                         <TextBlock Text="{TemplateBinding ProceedButtonLabel}" />
                     </Button>
 

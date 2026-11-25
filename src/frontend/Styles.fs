@@ -7,7 +7,7 @@ open Avalonia.Media
 open Avalonia.Styling
 open Avalonia.Themes.Simple
 open ObjectInitHelper
-open Fonts
+//open Fonts
 open System
 open Widgets
 
@@ -36,7 +36,8 @@ module DarkTheme =
 module Static =
     let private textBlock = Style(fun elem -> elem.OfType<TextBlock>())
     textBlock.AddRange [|
-        TextBlock.FontFamilyProperty, FontFamily Fonts.ARGENTUM_SANS
+        //TextBlock.FontFamilyProperty, FontFamily Fonts.SYNE_SANS
+        TextBlock.FontWeightProperty, FontWeight.ExtraBold
         TextBlock.ForegroundProperty, Color.from Colors.White
         TextBlock.FontSizeProperty, 20.0
         TextBlock.HorizontalAlignmentProperty, HorizontalAlignment.Center
@@ -108,29 +109,6 @@ type ExtendedSimpleTheme() as self =
     do
         Static.all |> Seq.iter (fun style -> self.Add style)
 
-(* LIGHT THEME PALETTE
-<palette>
-  <color name="Light blue" hex="99BBC3" r="153" g="187" b="195" />
-  <color name="Chamoisee" hex="A18762" r="161" g="135" b="98" />
-  <color name="Air Force blue" hex="5C8798" r="92" g="135" b="152" />
-  <color name="Flax" hex="E6D17C" r="230" g="209" b="124" />
-  <color name="Reseda green" hex="626843" r="98" g="104" b="67" />
-</palette>
-*)
-
-(* DARK THEME PALETTE
-<palette>
-  <color name="Rich black" hex="090316" r="9" g="3" b="22" />
-  <color name="Federal blue" hex="201256" r="32" g="18" b="86" />
-  <color name="Bright pink (Crayola)" hex="F86D7F" r="248" g="109" b="127" /> Good for feedback messages
-  <color name="Violet (web color)" hex="FB93FF" r="251" g="147" b="255" />
-  <color name="Lavender (web)" hex="E4EBFE" r="228" g="235" b="254" /> Good for box shadows
-</palette>
-
-Main: Federal blue
-Feedback: Crayola
-Shadows: Lavender
-Text:
-Container: Russian violet #3d2e58
+(* 
 
 *)

@@ -1,0 +1,8 @@
+<ResourceDictionary
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Bitmap x:Key="BackgroundImage">avares://MangaDownloader/assets/img/wallhaven-wepl6x_3840x2160.png</Bitmap>
+    <SolidColorBrush x:Key="PrimaryColor">#e6d17c</SolidColorBrush>
+
+</ResourceDictionary>

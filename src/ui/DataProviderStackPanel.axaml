@@ -6,31 +6,37 @@
     x:DataType="local:DataProviderStackPanelViewModel">
 
     <UserControl.Panels>
-        <!-- 0 -->
-        <local:DataProviderPanel Title="Title" ProceedButtonLabel="Next" Command="{Binding TitleNext}">
+        <!-- Title (0) -->
+        <local:DataProviderPanel Title="Title" Description="Select a title for your manga" ProceedButtonLabel="Next" Command="{Binding TitleNext}">
             <StackPanel>
                 <TextBox Text="{Binding TitleText}" />
-                <CheckBox>
+                <CheckBox IsChecked="{Binding UseSiteProvidedTitle}">
                     <TextBlock Text="Use site provided" />
                 </CheckBox>
             </StackPanel>
         </local:DataProviderPanel>
 
-        <!-- 1 -->
-        <local:DataProviderPanel Title="Mode" ProceedButtonLabel="Next" Command="{Binding ModeNext}">
-            <StackPanel>
-                <RadioButton GroupName="OpMode" Content="Single Chapter" IsChecked="true" />
-                <RadioButton GroupName="OpMode" Content="Multiple Chapters" />
+        <!-- OperationMode (1) -->
+        <local:DataProviderPanel Title="Mode" Description="Select an operation mode" ProceedButtonLabel="Next" Command="{Binding ModeNext}">
+            <StackPanel Orientation="Horizontal">
+                <RadioButton GroupName="OpMode" Content="Single Chapter" IsChecked="true" Command="{Binding SingleChapterRadio}" />
+                <RadioButton GroupName="OpMode" Content="Multiple Chapters" Command="{Binding MultipleChaptersRadio}" />
             </StackPanel>
         </local:DataProviderPanel>
 
-        <!-- 2 -->
-        <local:DataProviderPanel Title="Url" ProceedButtonLabel="Start">
+        <!-- Url (2) -->
+        <local:DataProviderPanel Title="Url" Description="Paste the copied URL" ProceedButtonLabel="Start" Command="{Binding UrlNext}">
             <TextBox Text="{Binding UrlText}" />
         </local:DataProviderPanel>
 
-        <!-- 3 -->
-        <local:DataProviderPanel Title="In Progress" ProceedButtonLabel="Next">
+        <!-- ProcessInProgress (3) -->
+        <local:DataProviderPanel Title="In Progress" Description="Creating requested content" ProceedButtonLabel="Start">
+            <ProgressBar Minimum="0" Maximum="100" Value="{Binding Progress.Property}" ShowProgressText="True" />
+        </local:DataProviderPanel>
+
+        <!-- ProcessFinished (4) -->
+        <local:DataProviderPanel Title="Finished" Description="{Binding ProcessResultText}" ProceedButtonLabel="Close">
+            <Image Width="64" Height="64" Source="{Binding ProcessResultImage}" />
         </local:DataProviderPanel>
     </UserControl.Panels>
 

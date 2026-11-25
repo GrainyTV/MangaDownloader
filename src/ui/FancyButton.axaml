@@ -4,8 +4,8 @@
     x:Class="MangaDownloader.FancyButton"
     x:Name="root">
 
-    <Border Background="Transparent">
-        <Button CornerRadius="{Binding #root.CornerRadius}" Command="{Binding #root.Command}">
+    <Border BorderBrush="Black" BorderThickness="2" CornerRadius="{Binding #root.CornerRadius}">
+        <Button Command="{Binding #root.Command}" CornerRadius="{Binding #root.CornerRadius}">
             <TextBlock Text="{Binding #root.Label}" />
         </Button>
     </Border>

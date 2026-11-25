@@ -8,6 +8,7 @@ type DataProviderPanel() as self =
 
     static let ProceedButtonLabelProperty = Avalonia.AvaloniaProperty.Register<DataProviderPanel, string>("ProceedButtonLabel", defaultValue="unset")
     static let TitleProperty = Avalonia.AvaloniaProperty.Register<DataProviderPanel, string>("Title", defaultValue="unset")
+    static let DescriptionProperty = Avalonia.AvaloniaProperty.Register<DataProviderPanel, string>("Description", defaultValue="unset")
     static let CommandProperty = Avalonia.AvaloniaProperty.Register<DataProviderPanel, CommandAdapter>("Command")
 
     let closeEvent = Event<unit>()
@@ -22,6 +23,10 @@ type DataProviderPanel() as self =
     member self.Title
         with get()    = self.GetValue(TitleProperty)
         and set value = self.SetValue(TitleProperty, value) |> ignore
+
+    member self.Description
+        with get()    = self.GetValue(DescriptionProperty)
+        and set value = self.SetValue(DescriptionProperty, value) |> ignore
 
     member self.Command
         with get()    = self.GetValue(CommandProperty)

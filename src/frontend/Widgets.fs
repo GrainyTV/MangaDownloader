@@ -269,7 +269,7 @@ type BackendProgressBar(desc: String * String) =
             Dispatcher.UIThread.Post(fun _ -> progress.Value <- progress.Value + toAdd)
 
 type ResultShowcase(title: String) =
-    let emoji = DynamicTB(TextBlock(FontFamily = Fonts.NOTO_COLOR_EMOJI))
+    let emoji = DynamicTB(TextBlock((*FontFamily = Fonts.NOTO_COLOR_EMOJI*)))
     let mutable step = { Title = title; Description = String.Empty; Content = emoji }
 
     interface IWizardStepProvider with
