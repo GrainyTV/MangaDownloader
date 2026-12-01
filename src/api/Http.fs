@@ -96,7 +96,6 @@ type Http =
     static member sendGetRequestToJson<'T>(url: string) (decoder: Decoder<'T>): Async<HttpResponse<'T>> =
         async {
             let! response = Http.sendGetRequestToString(url)
-            printfn $"{response.Content}"
 
             return {
                 Headers = response.Headers

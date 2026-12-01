@@ -1,5 +1,5 @@
 # Manga Downloader
-Blazingly fast and easy to use GUI manga downloader application for the [MangaDex](https://mangadex.org) website, using their provided [API](https://api.mangadex.org).
+Blazingly fast and easy to use GUI manga downloader application for the [MangaDex](https://mangadex.org) website, using their provided [API](https://api.mangadex.org), F# language and dotnet 10.
 
 ## Building from Source
 The application is provided as a bulky single file dynamic executable. The available platforms are `Linux`, `Linux-musl`, `Windows` and `macOS`. The project contains a custom target to build all at once.

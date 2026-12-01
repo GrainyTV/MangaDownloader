@@ -3,8 +3,15 @@ namespace MangadexApi
 open System
 open Thoth.Json.Core
 
+//| Get relevant descriptor attributes with a given manga ID
+//| Documentation: https://api.mangadex.org/docs/redoc.html#tag/Manga/operation/get-manga-id
+//| ---
+type MangadexMangaInfoResponse = {
+    LocalizedTitles: Map<string, string>
+}
+
 type MangadexChapterInfoRelationship =
-| Manga of LocalizedTitles: Map<string, string>
+| Manga of MangadexMangaInfoResponse //LocalizedTitles: Map<string, string>
 | MangaNotExpanded
 | ScanlationGroup of Name: string
 | UserNotExpanded
@@ -39,20 +46,27 @@ type MangadexFeedInfoResponse = {
 }
 
 module Decoders =
+    let private mangadexMangaInfoAttributes: Decoder<MangadexMangaInfoResponse> = Decode.object(
+        fun (get: Decode.IGetters) ->
+            let originalTitle    = get.Required.Field "title" (Decode.keyValuePairs Decode.string)
+            let translatedTitles = get.Required.Field "altTitles" (Decode.array (Decode.keyValuePairs Decode.string))
+
+            let combined = Array.append [| originalTitle |] (translatedTitles)
+
+            { LocalizedTitles = combined.AccumulateIntoSingleMap() }
+    )
+
     let private mangadexRelationships: Decoder<MangadexChapterInfoRelationship> = Decode.object(
         fun (get: Decode.IGetters) ->
             let variant = get.Required.Field "type" (Decode.string)
 
             match variant with
             | "manga" ->
-                let lsKeyValuePairsOpt = get.Optional.At ["attributes"; "altTitles"] (Decode.array (Decode.keyValuePairs Decode.string))
+                let mangaInfoOpt = get.Optional.Field ("attributes") (mangadexMangaInfoAttributes)
 
-                match lsKeyValuePairsOpt with
-                | Some kvPairs ->
-                    let localizedTitles = kvPairs.AccumulateIntoSingleMap()
-                    Manga(LocalizedTitles=localizedTitles)
-                | None ->
-                    MangaNotExpanded
+                match mangaInfoOpt with
+                | Some info -> Manga(info)
+                | None      -> MangaNotExpanded
             | "scanlation_group" ->
                 let name = get.Required.At ["attributes"; "name"] (Decode.string)
                 ScanlationGroup(Name=name)
@@ -80,17 +94,20 @@ module Decoders =
     })
 
     let mangadexChapterInfoSingle: Decoder<MangadexChapterInfoResponse> = Decode.object(
-        fun (get: Decode.IGetters) ->
-            get.Required.Field "data" (mangadexChapterInfo)
+        fun (get: Decode.IGetters) -> get.Required.Field "data" (mangadexChapterInfo)
     )
 
-    let mangadexChapterInfoMultiple: Decoder<array<MangadexChapterInfoResponse>> = Decode.object(
-        fun (get: Decode.IGetters) ->
-            get.Required.Field "data" (Decode.array mangadexChapterInfo)
-    )
+    //let mangadexChapterInfoMultiple: Decoder<array<MangadexChapterInfoResponse>> = Decode.object(
+    //    fun (get: Decode.IGetters) ->
+    //        get.Required.Field "data" (Decode.array mangadexChapterInfo)
+    //)
 
     let mangadexFeedInfo: Decoder<MangadexFeedInfoResponse> = Decode.object(
         fun (get: Decode.IGetters) -> {
             TotalFeedEntryCount = get.Required.Field "total" (Decode.int)
-            Entries             = get.Required.Raw (mangadexChapterInfoMultiple)
+            Entries             = get.Required.Field "data" (Decode.array mangadexChapterInfo) //get.Required.Raw (mangadexChapterInfoMultiple)
     })
+
+    let mangadexMangaInfo: Decoder<MangadexMangaInfoResponse> = Decode.object(
+        fun (get: Decode.IGetters) -> get.Required.At ["data"; "attributes"] (mangadexMangaInfoAttributes)
+    )

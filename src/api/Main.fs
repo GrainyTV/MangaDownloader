@@ -22,7 +22,16 @@ module Requests =
 
     type MangadexUserInput = {
         Requests: array<MangadexRequest>
-        UserFolder: string
+        UserFolder: Uri
+        Progress: Event<float>
+        Finished: Event<Result>
+    }
+
+    type MangadexQueryInput = {
+        ChapterRange: seq<int>
+        Title: option<string>
+        Url: string
+        UserFolder: Uri
         Progress: Event<float>
         Finished: Event<Result>
     }
@@ -68,7 +77,7 @@ module EntryPoint =
             let rootCacheFolder =
                 match input.Requests[0].WorkContext with
                 | Some ctx -> ctx.RootCacheFolder
-                | None     -> selectCacheFolderFrom(input.UserFolder)
+                | None     -> selectCacheFolderFrom(input.UserFolder.LocalPath)
 
             let stepCount    = 4.0
             let requestCount = float input.Requests.Length
@@ -96,27 +105,18 @@ module EntryPoint =
                 input.Finished.Trigger(result)
         }
 
-    let findRangeOfChaptersAsync(): Async<unit> =
+    let startWorkingOnComplexUserQueryInputAsync(input: Requests.MangadexQueryInput) =
         async {
-            let first = 21
-            let last  = 28
-            //let url   = "https://mangadex.org/title/733fc3ac-deca-444e-bb79-14186e00ccf1/shadows-house"
-            //let title = "Shadows House"
+            let cacheFolder = selectCacheFolderFrom(input.UserFolder.LocalPath)
 
-            //let url   = "https://mangadex.org/title/2107b84a-fc7f-41ca-afb6-9935e614bac1/murasakiiro-no-qualia"
-            //let title = "Murasakiiro no Qualia"
+            let needed = Set.ofSeq(input.ChapterRange)
+            let found  = ResizeArray<int>()
 
-            let url = "https://mangadex.org/title/3d0c83fd-2fc9-4f00-93f3-bd134f755e4b/adabana"
-            let title = "Adabana"
+            let requests = ResizeArray<Requests.MangadexRequest>()
+            let mangaId  = Uri(input.Url).GetMangadexUuidSegment()
 
-            let userFolder  = "/home/akane/Downloads/Mangadex"
-            let cacheFolder = selectCacheFolderFrom(userFolder)
-
-            let requested = Set.ofSeq(seq { first .. last })
-            let found     = ResizeArray<int>()
-            let cache     = ResizeArray<Requests.MangadexRequest>()
-
-            let mangaId = Uri(url).GetMangadexUuidSegment()
+            let! mangaInfo = Http.sendGetRequestToJson($"https://api.mangadex.org/manga/{mangaId}") (Decoders.mangadexMangaInfo)
+            let title      = MangadexWorkContext.getUserProvidedTitleOrTryFindFallback (input.Title) (mangaInfo.Content)
 
             let batch = 500
             let mutable iter: int          = 0
@@ -138,9 +138,9 @@ module EntryPoint =
                         let parsed  = Double.TryParse(chapterStr, &chapterF)
                         let chapter = int(Math.Floor(chapterF))
 
-                        if parsed && requested.Contains(chapter) then
+                        if parsed && needed.Contains(chapter) then
                             found.Add(chapter)
-                            cache.Add({
+                            requests.Add({
                                 Title       = Some(title)
                                 Url         = $"https://mangadex.org/chapter/{entry.ChapterId}"
                                 WorkContext = Some(MangadexWorkContext(cacheFolder, title, chapterStr))
@@ -151,31 +151,20 @@ module EntryPoint =
                 iter <- iter + 1
                 offset <- iter * batch
 
-            let remainder = Set.difference (requested) (Set.ofSeq found)
-            printfn "%A" remainder
+            let remainder = Set.difference (needed) (Set.ofSeq found)
+            // TODO: ensure we found all requested chapters the user needs
 
-            // let userInput = {
-            //     Requests = cache.ToArray()
-            //     UserFolder = userFolder
-            // }
-            // do! handleUserInputAsync (userInput)
+            do! startWorkingOnUserInputAsync ({
+                Requests   = requests.ToArray()
+                UserFolder = input.UserFolder
+                Progress   = input.Progress
+                Finished   = input.Finished
+            })
         }
 
-    //[<EntryPoint>]
-    //let main(args: array<string>): int =
-    //    let input = {
-    //        Requests = [|
-    //            { EMPTY_REQUEST with Title = None; Url = "https://mangadex.org/chapter/e75693e8-9387-498d-8fc3-39ec612b8dbb" }
-    //            { EMPTY_REQUEST with Title = None; Url = "https://mangadex.org/chapter/9f5d95dc-3cb8-44f9-a76f-399e0626e0cd" }
-    //            { EMPTY_REQUEST with Title = None; Url = "https://mangadex.org/chapter/6f63aaec-387b-46d0-9ac4-a4f52f0505ef" }
-    //            { EMPTY_REQUEST with Title = Some("Guilty Library"); Url = "https://mangadex.org/chapter/1856f8c7-8b84-42f0-9158-91205f0bfe2c" }
-    //            { EMPTY_REQUEST with Title = Some("Qualia the Purple"); Url = "https://mangadex.org/chapter/f947b938-92ef-4098-ad45-9fdeb82c01d3" }
-    //        |]
-//
-    //        UserFolder = "/home/akane/Downloads/Mangadex"
-    //    }
-//
-    //    //handleUserInputAsync(input) |> Async.RunSynchronously
-    //    findRangeOfChaptersAsync() |> Async.RunSynchronously
-//
-    //    0
+// Different requests for testing:
+// { EMPTY_REQUEST with Title = None; Url = "https://mangadex.org/chapter/e75693e8-9387-498d-8fc3-39ec612b8dbb" }
+// { EMPTY_REQUEST with Title = None; Url = "https://mangadex.org/chapter/9f5d95dc-3cb8-44f9-a76f-399e0626e0cd" }
+// { EMPTY_REQUEST with Title = None; Url = "https://mangadex.org/chapter/6f63aaec-387b-46d0-9ac4-a4f52f0505ef" }
+// { EMPTY_REQUEST with Title = Some("Guilty Library"); Url = "https://mangadex.org/chapter/1856f8c7-8b84-42f0-9158-91205f0bfe2c" }
+// { EMPTY_REQUEST with Title = Some("Qualia the Purple"); Url = "https://mangadex.org/chapter/f947b938-92ef-4098-ad45-9fdeb82c01d3" }

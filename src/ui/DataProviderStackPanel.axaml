@@ -7,36 +7,54 @@
 
     <UserControl.Panels>
         <!-- Title (0) -->
-        <local:DataProviderPanel Title="Title" Description="Select a title for your manga" ProceedButtonLabel="Next" Command="{Binding TitleNext}">
+        <local:DataProviderPanel Title="Title" Description="Select a title for your manga" ProceedButtonLabel="Next" Command="{Binding TitleProceedBtn}">
             <StackPanel>
-                <TextBox Text="{Binding TitleText}" />
-                <CheckBox IsChecked="{Binding UseSiteProvidedTitle}">
+                <TextBox Text="{Binding TitleText.Property}" />
+                <CheckBox IsChecked="{Binding UseSiteProvidedTitle.Property}">
                     <TextBlock Text="Use site provided" />
                 </CheckBox>
             </StackPanel>
         </local:DataProviderPanel>
 
         <!-- OperationMode (1) -->
-        <local:DataProviderPanel Title="Mode" Description="Select an operation mode" ProceedButtonLabel="Next" Command="{Binding ModeNext}">
+        <local:DataProviderPanel Title="Mode" Description="Select an operation mode" ProceedButtonLabel="Next" Command="{Binding OperationModeProceedBtn}">
             <StackPanel Orientation="Horizontal">
-                <RadioButton GroupName="OpMode" Content="Single Chapter" IsChecked="true" Command="{Binding SingleChapterRadio}" />
-                <RadioButton GroupName="OpMode" Content="Multiple Chapters" Command="{Binding MultipleChaptersRadio}" />
+                <RadioButton GroupName="OpMode" Content="Single Chapter" IsChecked="true" Command="{Binding OperationModeSingleChapterRadio}" />
+                <RadioButton GroupName="OpMode" Content="Multiple Chapters" Command="{Binding OperationModeMultipleChaptersRadio}" />
             </StackPanel>
         </local:DataProviderPanel>
 
         <!-- Url (2) -->
-        <local:DataProviderPanel Title="Url" Description="Paste the copied URL" ProceedButtonLabel="Start" Command="{Binding UrlNext}">
-            <TextBox Text="{Binding UrlText}" />
+        <local:DataProviderPanel Title="Url" Description="Paste the copied URL" ProceedButtonLabel="Next" Command="{Binding UrlProceedBtn}">
+            <TextBox Text="{Binding UrlText.Property}" />
         </local:DataProviderPanel>
 
-        <!-- ProcessInProgress (3) -->
+        <!-- UserFolder (3) -->
+        <local:DataProviderPanel Title="Destination" Description="Select output folder" ProceedButtonLabel="{Binding FolderSelectProceedBtnLabel}" Command="{Binding FolderSelectProceedBtn}">
+            <Button Content="Select" Command="{Binding FolderSelectDialogBtn}" />
+        </local:DataProviderPanel>
+
+        <!-- ProcessInProgress (4) -->
         <local:DataProviderPanel Title="In Progress" Description="Creating requested content" ProceedButtonLabel="Start">
             <ProgressBar Minimum="0" Maximum="100" Value="{Binding Progress.Property}" ShowProgressText="True" />
         </local:DataProviderPanel>
 
-        <!-- ProcessFinished (4) -->
+        <!-- ProcessFinished (5) -->
         <local:DataProviderPanel Title="Finished" Description="{Binding ProcessResultText}" ProceedButtonLabel="Close">
             <Image Width="64" Height="64" Source="{Binding ProcessResultImage}" />
+        </local:DataProviderPanel>
+
+        <!-- ChapterRange (6) -->
+        <local:DataProviderPanel Title="Chapter Range" Description="Select range of chapters" ProceedButtonLabel="Next" Command="{Binding ChapterRangeProceedBtn}">
+            <UniformGrid Rows="1" Columns="2">
+                <TextBox PlaceholderText="From:" Text="{Binding ChapterRangeLower.Property}" />
+                <TextBox PlaceholderText="To:" Text="{Binding ChapterRangeUpper.Property}" />
+            </UniformGrid>
+        </local:DataProviderPanel>
+
+        <!-- Language (7) -->
+        <local:DataProviderPanel Title="Language" Description="Select language" ProceedButtonLabel="Start" Command="{Binding LanguageProceedBtn}">
+            <ComboBox ItemsSource="{Binding AvailableLanguages}" SelectedItem="{Binding SelectedLanguage.Property}" />
         </local:DataProviderPanel>
     </UserControl.Panels>
 
