@@ -7,21 +7,23 @@
 
     <UserControl.Panels>
         <!-- Title (0) -->
-        <local:DataProviderPanel Title="Title" Description="Select a title for your manga" ProceedButtonLabel="Next" Command="{Binding TitleProceedBtn}">
-            <StackPanel>
-                <TextBox Text="{Binding TitleText.Property}" />
-                <CheckBox IsChecked="{Binding UseSiteProvidedTitle.Property}">
-                    <TextBlock Text="Use site provided" />
-                </CheckBox>
+        <local:DataProviderPanel Title="Title" Description="Enter a title for your manga" ProceedButtonLabel="Next" Command="{Binding TitleProceedBtn}">
+            <StackPanel Spacing="8">
+                <TextBox
+                    Text="{Binding TitleText.Property}"
+                    IsEnabled="{Binding !UseSiteProvidedTitle.Property}" />
+                <CheckBox
+                    IsChecked="{Binding UseSiteProvidedTitle.Property}"
+                    Content="Use site provided (if available)" />
             </StackPanel>
         </local:DataProviderPanel>
 
         <!-- OperationMode (1) -->
         <local:DataProviderPanel Title="Mode" Description="Select an operation mode" ProceedButtonLabel="Next" Command="{Binding OperationModeProceedBtn}">
-            <StackPanel Orientation="Horizontal">
+            <UniformGrid Rows="1" Columns="2">
                 <RadioButton GroupName="OpMode" Content="Single Chapter" IsChecked="true" Command="{Binding OperationModeSingleChapterRadio}" />
                 <RadioButton GroupName="OpMode" Content="Multiple Chapters" Command="{Binding OperationModeMultipleChaptersRadio}" />
-            </StackPanel>
+            </UniformGrid>
         </local:DataProviderPanel>
 
         <!-- Url (2) -->
@@ -31,7 +33,9 @@
 
         <!-- UserFolder (3) -->
         <local:DataProviderPanel Title="Destination" Description="Select output folder" ProceedButtonLabel="{Binding FolderSelectProceedBtnLabel}" Command="{Binding FolderSelectProceedBtn}">
-            <Button Content="Select" Command="{Binding FolderSelectDialogBtn}" />
+            <Grid ColumnDefinitions="*,*,*">
+                <Button Grid.Column="1" Content="Browse" Command="{Binding FolderSelectDialogBtn}" />
+            </Grid>
         </local:DataProviderPanel>
 
         <!-- ProcessInProgress (4) -->
@@ -53,7 +57,7 @@
         </local:DataProviderPanel>
 
         <!-- Language (7) -->
-        <local:DataProviderPanel Title="Language" Description="Select language" ProceedButtonLabel="Start" Command="{Binding LanguageProceedBtn}">
+        <local:DataProviderPanel Title="Language" Description="Select preferred language" ProceedButtonLabel="Start" Command="{Binding LanguageProceedBtn}">
             <ComboBox ItemsSource="{Binding AvailableLanguages}" SelectedItem="{Binding SelectedLanguage.Property}" />
         </local:DataProviderPanel>
     </UserControl.Panels>

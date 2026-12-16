@@ -123,7 +123,7 @@ module EntryPoint =
             let mutable offset: int        = 0
             let mutable count: option<int> = None
 
-            while count.IsNone || iter * batch < count.Value do
+            while count.IsNone || offset < count.Value do
                 let! feedInfo = Http.sendGetRequestToJson($"https://api.mangadex.org/manga/{mangaId}/feed?limit={batch}&offset={offset}&translatedLanguage[]=en&order[publishAt]=asc&order[chapter]=asc&includes[]=scanlation_group") (Decoders.mangadexFeedInfo)
                 let content   = feedInfo.Content
 
@@ -148,7 +148,7 @@ module EntryPoint =
 
                     | None -> ()
 
-                iter <- iter + 1
+                iter   <- iter + 1
                 offset <- iter * batch
 
             let remainder = Set.difference (needed) (Set.ofSeq found)
@@ -163,8 +163,10 @@ module EntryPoint =
         }
 
 // Different requests for testing:
+// -------------------------------
 // { EMPTY_REQUEST with Title = None; Url = "https://mangadex.org/chapter/e75693e8-9387-498d-8fc3-39ec612b8dbb" }
 // { EMPTY_REQUEST with Title = None; Url = "https://mangadex.org/chapter/9f5d95dc-3cb8-44f9-a76f-399e0626e0cd" }
 // { EMPTY_REQUEST with Title = None; Url = "https://mangadex.org/chapter/6f63aaec-387b-46d0-9ac4-a4f52f0505ef" }
-// { EMPTY_REQUEST with Title = Some("Guilty Library"); Url = "https://mangadex.org/chapter/1856f8c7-8b84-42f0-9158-91205f0bfe2c" }
-// { EMPTY_REQUEST with Title = Some("Qualia the Purple"); Url = "https://mangadex.org/chapter/f947b938-92ef-4098-ad45-9fdeb82c01d3" }
+// { EMPTY_REQUEST with Title = Some("Guilty Library"); Url = "https://mangadex.org/chapter/1856f8c7-8b84-42f0-9158-91205f0bfe2c" } (No title)
+// { EMPTY_REQUEST with Title = Some("Qualia the Purple"); Url = "https://mangadex.org/chapter/f947b938-92ef-4098-ad45-9fdeb82c01d3" } (Inner "half" chapter)
+// https://mangadex.org/title/3d0c83fd-2fc9-4f00-93f3-bd134f755e4b/adabana (Bad image format for PdfSharp)

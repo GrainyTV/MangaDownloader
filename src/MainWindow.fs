@@ -7,7 +7,7 @@ open Avalonia.Markup.Xaml
 open Avalonia.Styling
 open System.Diagnostics
 
-type MainWindowViewModel(window: Window) =
+type MainWindowViewModel(window: Window, app: Avalonia.Application) =
     let unhideDataProviderPanel = CommandAdapter(fun () ->
         let dpp = window.FindControl("DataProviderPanelMain")
 
@@ -19,32 +19,41 @@ type MainWindowViewModel(window: Window) =
             Debug.WriteLine($"StackPanel not found! ({dpp})")
     )
 
-    let themeSwitch = CommandAdapter(fun () ->
-        if Application.Current.ActualThemeVariant = ThemeVariant.Dark then
-            Application.Current.RequestedThemeVariant <- ThemeVariant.Light
+    let (light, dark)    = ("Light Theme", "Dark Theme")
+    let themeSwitchLabel = RefreshProperty<string>(dark)
+    let themeSwitch      = CommandAdapter(fun () ->
+        if app.ActualThemeVariant = ThemeVariant.Dark then
+            app.RequestedThemeVariant <- ThemeVariant.Light
         else
-            Application.Current.RequestedThemeVariant <- ThemeVariant.Dark
+            app.RequestedThemeVariant <- ThemeVariant.Dark
     )
 
-    member self.UnhideDataProviderPanel =
-        unhideDataProviderPanel
+    let quitBtn = CommandAdapter(fun () -> window.Close())
 
-    member self.ThemeSwitch =
-        themeSwitch
+    do
+        app.ActualThemeVariantChanged.Add(fun args ->
+            if app.ActualThemeVariant = ThemeVariant.Dark then
+                themeSwitchLabel.Property <- light
+            else
+                themeSwitchLabel.Property <- dark
+        )
+
+    member self.UnhideDataProviderPanel = unhideDataProviderPanel
+    member self.ThemeSwitch             = themeSwitch
+    member self.ThemeSwitchLabel        = themeSwitchLabel
+    member self.QuitBtn                 = quitBtn
 
 type MainWindow() as self =
     inherit Window()
 
     do
         AvaloniaXamlLoader.Load(self)
-        self.DataContext <- MainWindowViewModel(self)
+        self.DataContext <- MainWindowViewModel(self, Application.Current)
 
     member self.AppBarDoubleTapped(sender: obj, e: Input.TappedEventArgs): unit =
         match self.WindowState with
-        | WindowState.FullScreen ->
-            self.WindowState <- WindowState.Normal
-        | _ ->
-            self.WindowState <- WindowState.FullScreen
+        | WindowState.FullScreen -> self.WindowState <- WindowState.Normal
+        | _                      -> self.WindowState <- WindowState.FullScreen
 
     member self.AppBarPressed(sender: obj, e: Input.PointerPressedEventArgs): unit =
         self.BeginMoveDrag(e)

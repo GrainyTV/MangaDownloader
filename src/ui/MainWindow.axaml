@@ -14,27 +14,39 @@
 
     <DockPanel LastChildFill="true">
         <!-- App Bar -->
-        <Grid Height="56" DockPanel.Dock="Top" Background="{DynamicResource PrimaryColor}" DoubleTapped="AppBarDoubleTapped" PointerPressed="AppBarPressed">
+        <Grid Classes="appbar" Height="56" DockPanel.Dock="Top" DoubleTapped="AppBarDoubleTapped" PointerPressed="AppBarPressed">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"></ColumnDefinition>
-                <ColumnDefinition Width="192"></ColumnDefinition>
+                <ColumnDefinition Width="500"></ColumnDefinition>
             </Grid.ColumnDefinitions>
 
-            <TextBlock Grid.Column="0"
+            <TextBlock
+                Grid.Column="0"
                 Text="{StaticResource Title}"
-                FontFamily="{StaticResource ArgentumSansFont}"
                 FontSize="22"
                 FontWeight="Bold"
                 HorizontalAlignment="Left"
                 Padding="16,0" />
 
-            <UniformGrid Grid.Column="1" Rows="1" Columns="2">
-                <local:PercentageContainer WidthPercentage="50%" HeightPercentage="50%">
-                    <Button Content="Light Theme" Background="Yellow" Command="{Binding ThemeSwitch}" />
+            <UniformGrid Grid.Column="1" Rows="1" Columns="5">
+                <local:PercentageContainer WidthPercentage="84%" HeightPercentage="50%">
+                    <Button Content="New +" Command="{Binding UnhideDataProviderPanel}" />
                 </local:PercentageContainer>
 
-                <local:PercentageContainer WidthPercentage="50%" HeightPercentage="50%">
+                <local:PercentageContainer WidthPercentage="84%" HeightPercentage="50%">
+                    <Button Content="{Binding ThemeSwitchLabel.Property}" Command="{Binding ThemeSwitch}" />
+                </local:PercentageContainer>
+
+                <local:PercentageContainer WidthPercentage="84%" HeightPercentage="50%">
                     <Button Content="Audio ON" />
+                </local:PercentageContainer>
+
+                <local:PercentageContainer WidthPercentage="84%" HeightPercentage="50%">
+                    <Button Content="Logs" />
+                </local:PercentageContainer>
+
+                <local:PercentageContainer WidthPercentage="84%" HeightPercentage="50%">
+                    <Button Content="Quit" Command="{Binding QuitBtn}" />
                 </local:PercentageContainer>
             </UniformGrid>
 
@@ -47,17 +59,6 @@
             <local:PercentageContainer WidthPercentage="30%" HeightPercentage="66.67%">
                 <local:DataProviderStackPanel Name="DataProviderPanelMain" />
             </local:PercentageContainer>
-
-            <local:FancyButton
-                Width="56"
-                Height="56"
-                CornerRadius="28"
-                Margin="28"
-                HorizontalAlignment="Right"
-                VerticalAlignment="Bottom"
-                Label="New"
-                Command="{Binding UnhideDataProviderPanel}" />
-
         </Panel>
 
     </DockPanel>

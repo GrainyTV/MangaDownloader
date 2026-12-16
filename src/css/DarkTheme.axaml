@@ -2,7 +2,12 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <Bitmap x:Key="BackgroundImage">avares://MangaDownloader/assets/img/wallhaven-jx1ex5_3840x2160.png</Bitmap>
+    <Bitmap x:Key="BackgroundImage">avares://MangaDownloader/assets/img/wallhaven-jx1ex5_3840x2160.jpg</Bitmap>
     <SolidColorBrush x:Key="PrimaryColor">#201256</SolidColorBrush>
+    <SolidColorBrush x:Key="SecondaryColor">#d1fdff</SolidColorBrush>
+    <SolidColorBrush x:Key="ButtonColor">#80b17cf2</SolidColorBrush>
+    <SolidColorBrush x:Key="PanelColor">#f0201256</SolidColorBrush>
+    <SolidColorBrush x:Key="BlackColor">#090316</SolidColorBrush>
+    <SolidColorBrush x:Key="AccentColor">#fb93ff</SolidColorBrush>
 
 </ResourceDictionary>

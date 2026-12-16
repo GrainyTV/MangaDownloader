@@ -7,9 +7,9 @@ type DataProviderPanel() as self =
     inherit UserControl()
 
     static let ProceedButtonLabelProperty = Avalonia.AvaloniaProperty.Register<DataProviderPanel, string>("ProceedButtonLabel", defaultValue="unset")
-    static let TitleProperty = Avalonia.AvaloniaProperty.Register<DataProviderPanel, string>("Title", defaultValue="unset")
-    static let DescriptionProperty = Avalonia.AvaloniaProperty.Register<DataProviderPanel, string>("Description", defaultValue="unset")
-    static let CommandProperty = Avalonia.AvaloniaProperty.Register<DataProviderPanel, CommandAdapter>("Command")
+    static let TitleProperty              = Avalonia.AvaloniaProperty.Register<DataProviderPanel, string>("Title", defaultValue="unset")
+    static let DescriptionProperty        = Avalonia.AvaloniaProperty.Register<DataProviderPanel, string>("Description", defaultValue="unset")
+    static let CommandProperty            = Avalonia.AvaloniaProperty.Register<DataProviderPanel, CommandAdapter>("Command")
 
     let closeEvent = Event<unit>()
 
@@ -32,7 +32,7 @@ type DataProviderPanel() as self =
         with get()    = self.GetValue(CommandProperty)
         and set value = self.SetValue(CommandProperty, value) |> ignore
 
-    member self.OnCloseDataProviderPanel =
+    member self.DataProviderPanelCloseBtn =
         CommandAdapter(fun () -> closeEvent.Trigger())
 
     [<CLIEvent>]

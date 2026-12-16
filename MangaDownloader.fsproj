@@ -7,16 +7,25 @@
         <RID Include="osx-x64" />
     </ItemGroup>
 
+    <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+        <DebugType>none</DebugType>
+    </PropertyGroup>
+
+    <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+        <DebugType>embedded</DebugType>
+    </PropertyGroup>
+
     <PropertyGroup>
         <OutputType>Exe</OutputType>
         <TargetFramework>net10.0</TargetFramework>
         <RuntimeIdentifiers>@(RID->'%(Identity)')</RuntimeIdentifiers>
         <PublishSingleFile>true</PublishSingleFile>
+        <PublishTrimmed>true</PublishTrimmed>
         <PublishDir>out\publish</PublishDir>
         <SelfContained>true</SelfContained>
-        <DebugType>embedded</DebugType>
         <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
         <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+        <InvariantGlobalization>true</InvariantGlobalization>
     </PropertyGroup>
 
     <PropertyGroup>
@@ -25,7 +34,6 @@
         <ThothJsonVersion>0.10.1</ThothJsonVersion>
         <ThothJsonRuntimeVersion>0.5.0</ThothJsonRuntimeVersion>
         <RateLimitingVersion>10.0.13</RateLimitingVersion>
-        <ImageMagickVersion>15.1.0</ImageMagickVersion>
     </PropertyGroup>
 
     <Target Name="PublishAll">
@@ -47,19 +55,17 @@
 
         <!-- UI Sources -->
         <Compile Include="src/Extensions.fs " />
-        <Compile Include="src/XamlResources.fs" />
         <Compile Include="src/CommandAdapter.fs" />
-        <Compile Include="src/FancyButton.fs" />
         <Compile Include="src/PercentageContainer.fs" />
         <Compile Include="src/DataProviderPanel.fs" />
         <Compile Include="src/DataProviderStackPanel.fs" />
         <Compile Include="src/MainWindow.fs" />
+        <Compile Include="src/GlobalAppProperties.fs" />
         <Compile Include="src/Main.fs" />
     </ItemGroup>
 
     <!-- API Dependencies -->
     <ItemGroup>
-        <PackageReference Include="Magick.NET-Q8-AnyCPU" Version="$(ImageMagickVersion)" />
         <PackageReference Include="System.Threading.RateLimiting" Version="$(RateLimitingVersion)" />
         <PackageReference Include="Thoth.Json.Core" Version="$(ThothJsonVersion)" />
         <PackageReference Include="Thoth.Json.System.Text.Json" Version="$(ThothJsonRuntimeVersion)" />
@@ -74,14 +80,17 @@
         <PackageReference Include="Avalonia.Wayland" Version="$(AvaloniaVersion)" />
     </ItemGroup>
 
-    <!-- Embedded Assets -->
-    <!-- Font collections include Regular, Medium and Bold variants -->
+    <!-- Patched Vulnerable Dependencies -->
     <ItemGroup>
-        <AvaloniaResource Include="assets/font/argentum/ArgentumSans.ttc" />
-        <AvaloniaResource Include="assets/font/syne/Syne.ttc" />
-        <AvaloniaResource Include="assets/font/NotoColorEmoji-Regular.ttf" />
-        <AvaloniaResource Include="assets/img/wallhaven-jx1ex5_3840x2160.png" />
-        <AvaloniaResource Include="assets/img/wallhaven-wepl6x_3840x2160.png" />
+        <PackageReference Include="System.Security.Cryptography.Pkcs" Version="8.0.2" />
+    </ItemGroup>
+
+    <!-- Embedded Assets -->
+    <!-- Font collections include Regular, Medium and Bold variants using otf2otc Python script -->
+    <ItemGroup>
+        <AvaloniaResource Include="assets/font/SchibstedGrotesk.ttc" />
+        <AvaloniaResource Include="assets/img/wallhaven-jx1ex5_3840x2160.jpg" />
+        <AvaloniaResource Include="assets/img/wallhaven-wepl6x_3840x2160.jpg" />
         <AvaloniaResource Include="assets/img/partypopper-64.png" />
         <AvaloniaResource Include="assets/img/warningsign-64.png" />
     </ItemGroup>

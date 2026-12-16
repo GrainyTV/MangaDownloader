@@ -8,7 +8,7 @@
     <UserControl.Template>
         <ControlTemplate>
 
-            <Border IsVisible="{TemplateBinding IsVisible}" CornerRadius="16" Background="#3d2e58">
+            <Border Classes="dataProviderPanel-main" IsVisible="{TemplateBinding IsVisible}">
                 <Grid>
 
                     <Grid.RowDefinitions>
@@ -20,22 +20,30 @@
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
 
-                    <local:FancyButton Grid.Row="0"
-                        Width="24"
-                        Height="24"
-                        CornerRadius="4"
-                        Label="X"
+                    <Button
+                        Grid.Row="0"
+                        Content="Close"
                         HorizontalAlignment="Right"
                         VerticalAlignment="Top"
-                        Command="{Binding #root.OnCloseDataProviderPanel}" />
+                        Command="{Binding #root.DataProviderPanelCloseBtn}" />
 
-                    <TextBlock Grid.Row="1" Text="{TemplateBinding Title}" />
+                    <TextBlock
+                        Grid.Row="1"
+                        Classes="dataProviderPanel-title"
+                        Text="{TemplateBinding Title}" />
 
-                    <ContentPresenter Grid.Row="2" Content="{TemplateBinding Content}" />
+                    <ContentPresenter
+                        Grid.Row="2"
+                        Classes="dataProviderPanel-content"
+                        Content="{TemplateBinding Content}" />
 
-                    <TextBlock Grid.Row="3" Text="{TemplateBinding Description}" />
+                    <TextBlock
+                        Grid.Row="3"
+                        Classes="dataProviderPanel-description"
+                        Text="{TemplateBinding Description}" />
 
-                    <TextBlock Grid.Row="4" Text="feedback" />
+                    <TextBlock
+                        Grid.Row="4" />
 
                     <Button Grid.Row="5" Command="{TemplateBinding Command}">
                         <TextBlock Text="{TemplateBinding ProceedButtonLabel}" />

@@ -14,3 +14,11 @@ module ExtFns =
             self.LogToTrace() |> ignore
         #endif
             self
+
+        member self.InitializePlatform(): AppBuilder =
+            let builder = self.UsePlatformDetect()
+
+            if OperatingSystem.IsLinux() && Environment.GetEnvironmentVariable("XDG_SESSION_TYPE") = "wayland" then
+                builder.UseWayland()
+            else
+                builder
