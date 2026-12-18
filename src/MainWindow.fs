@@ -89,7 +89,7 @@ type MainWindowViewModel(window: Window, app: Avalonia.Application, player: Audi
 type MainWindow() as self =
     inherit Window()
 
-    let player = new AudioMixer(OwnaudioNet.Engine.UnderlyingEngine)
+    let player = new AudioMixer(OwnaudioNet.Engine.UnderlyingEngine, MasterVolume=0.5f)
 
     do
         player.Start()
