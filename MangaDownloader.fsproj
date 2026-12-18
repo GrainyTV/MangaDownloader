@@ -34,6 +34,8 @@
         <ThothJsonVersion>0.10.1</ThothJsonVersion>
         <ThothJsonRuntimeVersion>0.5.0</ThothJsonRuntimeVersion>
         <RateLimitingVersion>10.0.13</RateLimitingVersion>
+        <SCryptographyVersion>8.0.2</SCryptographyVersion>
+        <AudioSharpVersion>4.0.14</AudioSharpVersion>
     </PropertyGroup>
 
     <Target Name="PublishAll">
@@ -80,9 +82,10 @@
         <PackageReference Include="Avalonia.Wayland" Version="$(AvaloniaVersion)" />
     </ItemGroup>
 
-    <!-- Patched Vulnerable Dependencies -->
+    <!-- Other Dependencies -->
     <ItemGroup>
-        <PackageReference Include="System.Security.Cryptography.Pkcs" Version="8.0.2" />
+        <PackageReference Include="System.Security.Cryptography.Pkcs" Version="$(SCryptographyVersion)" />
+        <PackageReference Include="OwnAudioSharp.Basic" Version="$(AudioSharpVersion)" />
     </ItemGroup>
 
     <!-- Embedded Assets -->
@@ -93,6 +96,9 @@
         <AvaloniaResource Include="assets/img/wallhaven-wepl6x_3840x2160.jpg" />
         <AvaloniaResource Include="assets/img/partypopper-64.png" />
         <AvaloniaResource Include="assets/img/warningsign-64.png" />
+        <AvaloniaResource Include="assets/audio/Langston - Soul Balance.mp3" />
+        <AvaloniaResource Include="assets/audio/moonboy - pocky sticks.mp3" />
+        <AvaloniaResource Include="assets/audio/Pop Culture &amp; flwrz - uWu.mp3" />
     </ItemGroup>
 
 </Project>

@@ -4,10 +4,33 @@ open Avalonia
 open Avalonia.Controls
 open Avalonia.Input
 open Avalonia.Markup.Xaml
+open Avalonia.Platform
 open Avalonia.Styling
+
+open OwnaudioNET
+open OwnaudioNET.Mixing
+open OwnaudioNET.Sources
+open System
 open System.Diagnostics
 
-type MainWindowViewModel(window: Window, app: Avalonia.Application) =
+type MainWindowViewModel(window: Window, app: Avalonia.Application, player: AudioMixer) =
+    let songCache =
+        AssetLoader.GetAssets(Uri("avares://MangaDownloader/assets/audio"), null)
+        |> Seq.randomShuffle
+        |> Seq.toArray
+
+    let mutable songIdx = 0
+
+    let queueNextActiveSong(): unit =
+        player.ClearSources()
+        player.MasterClock.Reset()
+        player.AddSource(
+            new FileSource(
+                AssetLoader.Open(songCache[songIdx]),
+                Ownaudio.Decoders.AudioFormat.Mp3
+            )
+        ) |> ignore
+
     let unhideDataProviderPanel = CommandAdapter(fun () ->
         let dpp = window.FindControl("DataProviderPanelMain")
 
@@ -31,12 +54,19 @@ type MainWindowViewModel(window: Window, app: Avalonia.Application) =
     let quitBtn = CommandAdapter(fun () -> window.Close())
 
     do
-        app.ActualThemeVariantChanged.Add(fun args ->
+        app.ActualThemeVariantChanged.Add(fun _ ->
             if app.ActualThemeVariant = ThemeVariant.Dark then
                 themeSwitchLabel.Property <- light
             else
                 themeSwitchLabel.Property <- dark
         )
+
+        player.PlaybackEnded.Add(fun _ ->
+            songIdx <- (songIdx + 1) % songCache.Length
+            queueNextActiveSong()
+        )
+
+        queueNextActiveSong()
 
     member self.UnhideDataProviderPanel = unhideDataProviderPanel
     member self.ThemeSwitch             = themeSwitch
@@ -46,9 +76,13 @@ type MainWindowViewModel(window: Window, app: Avalonia.Application) =
 type MainWindow() as self =
     inherit Window()
 
+    let player = new AudioMixer(OwnaudioNet.Engine.UnderlyingEngine)
+
     do
+        player.Start()
+
         AvaloniaXamlLoader.Load(self)
-        self.DataContext <- MainWindowViewModel(self, Application.Current)
+        self.DataContext <- MainWindowViewModel(self, Application.Current, player)
 
     member self.AppBarDoubleTapped(sender: obj, e: Input.TappedEventArgs): unit =
         match self.WindowState with
