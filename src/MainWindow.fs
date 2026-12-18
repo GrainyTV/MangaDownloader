@@ -51,6 +51,17 @@ type MainWindowViewModel(window: Window, app: Avalonia.Application, player: Audi
             app.RequestedThemeVariant <- ThemeVariant.Dark
     )
 
+    let (audioOn, audioOff) = ("Audio ON", "Audio OFF")
+    let audioToggleLabel    = RefreshProperty<string>(audioOff)
+    let audioToggle         = CommandAdapter(fun () ->
+        if player.IsRunning then
+            player.Pause()
+            audioToggleLabel.Property <- audioOn
+        else
+            player.Start()
+            audioToggleLabel.Property <- audioOff
+    )
+
     let quitBtn = CommandAdapter(fun () -> window.Close())
 
     do
@@ -71,6 +82,8 @@ type MainWindowViewModel(window: Window, app: Avalonia.Application, player: Audi
     member self.UnhideDataProviderPanel = unhideDataProviderPanel
     member self.ThemeSwitch             = themeSwitch
     member self.ThemeSwitchLabel        = themeSwitchLabel
+    member self.AudioToggle             = audioToggle
+    member self.AudioToggleLabel        = audioToggleLabel
     member self.QuitBtn                 = quitBtn
 
 type MainWindow() as self =

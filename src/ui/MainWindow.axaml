@@ -38,7 +38,7 @@
                 </local:PercentageContainer>
 
                 <local:PercentageContainer WidthPercentage="84%" HeightPercentage="50%">
-                    <Button Content="Audio ON" />
+                    <Button Content="{Binding AudioToggleLabel.Property}" Command="{Binding AudioToggle}" />
                 </local:PercentageContainer>
 
                 <local:PercentageContainer WidthPercentage="84%" HeightPercentage="50%">
