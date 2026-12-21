@@ -3,73 +3,52 @@ namespace MangadexApi
 open System
 open System.IO
 
-module Requests =
-    type Result =
-    | Success
-    | Failure
-
-    type MangadexRequest = {
-        Title: option<string>
-        Url: string
-        WorkContext: option<MangadexWorkContext>
-    }
-
-    let NEW_REQUEST: MangadexRequest = {
-        Title       = None
-        Url         = String.Empty
-        WorkContext = None
-    }
-
-    type MangadexUserInput = {
-        Requests: array<MangadexRequest>
-        UserFolder: Uri
-        Progress: Event<float>
-        Finished: Event<Result>
-    }
-
-    type MangadexQueryInput = {
-        ChapterRange: seq<int>
-        Title: option<string>
-        Url: string
-        UserFolder: Uri
-        Progress: Event<float>
-        Finished: Event<Result>
-    }
-
 module EntryPoint =
     let private selectCacheFolderFrom(userFolder: string): string =
         Path.Join(userFolder, ".MangaDownloader")
 
-    let private invokePipelineOnRequestAsync(request: Requests.MangadexRequest) (rootCacheFolder: string) (progress: Event<float>) (progressTick: float): Async<unit> =
+    // The main function that runs all the steps of a specific request
+    // Signals whether any errors ocurred using a TRUE bool value
+    // ---
+    let private invokePipelineOnRequestAsync(request: Requests.MangadexRequest) (rootCacheFolder: string) (progress: Event<float>) (progressTick: float): Async<bool> =
         async {
-            let chapterId = Uri(request.Url).GetMangadexUuidSegment()
+            try
+                let chapterId = Uri(request.Url).GetMangadexUuidSegment()
 
-            // Step 1. - Set up context object for request
-            // ---
-            let! context: MangadexWorkContext =
-                match request.WorkContext with
-                | Some ctx -> async.Return ctx
-                | None ->
-                    async {
-                        let! chapterInfo = Http.sendGetRequestToJson($"https://api.mangadex.org/chapter/{chapterId}?includes[]=scanlation_group&includes[]=manga") (Decoders.mangadexChapterInfoSingle)
-                        return MangadexWorkContext(rootCacheFolder, request.Title, chapterInfo.Content)
-                    }
-            progress.Trigger(progressTick)
+                // Step 1. - Set up context object for request
+                // ---
+                let! context: MangadexWorkContext =
+                    match request.WorkContext with
+                    | Some ctx -> async.Return ctx
+                    | None ->
+                        async {
+                            let! chapterInfo = Http.sendGetRequestToJson($"https://api.mangadex.org/chapter/{chapterId}?includes[]=scanlation_group&includes[]=manga") (Decoders.mangadexChapterInfoSingle)
+                            return MangadexWorkContext(rootCacheFolder, request.Title, chapterInfo.Content)
+                        }
+                progress.Trigger(progressTick)
 
-            // Step 2. - Collect required image information
-            // ---
-            let! imagesInfo = Http.sendGetRequestToJson($"https://api.mangadex.org/at-home/server/{chapterId}") (Decoders.mangadexChapterImages)
-            progress.Trigger(progressTick)
+                // Step 2. - Collect required image information
+                // ---
+                let! imagesInfo = Http.sendGetRequestToJson($"https://api.mangadex.org/at-home/server/{chapterId}") (Decoders.mangadexChapterImages)
+                progress.Trigger(progressTick)
 
-            // Step 3. - Acquire local image files
-            // ---
-            let! assocArray = Image.downloadImagesAsync (context) (imagesInfo.Content)
-            progress.Trigger(progressTick)
+                // Step 3. - Acquire local image files
+                // ---
+                let! assocArray = Image.downloadImagesAsync (context) (imagesInfo.Content)
+                progress.Trigger(progressTick)
 
-            // Step 4. - Create final PDF
-            // ---
-            do! Pdf.createFinalPdfAsync (context) (assocArray)
-            progress.Trigger(progressTick)
+                // Step 4. - Create final PDF
+                // ---
+                do! Pdf.createFinalPdfAsync (context) (assocArray)
+                progress.Trigger(progressTick)
+
+                ReportBack.success (context)
+                return false
+
+            with
+            | exn ->
+                ReportBack.failure (exn.Message)
+                return true
         }
 
     let startWorkingOnUserInputAsync(input: Requests.MangadexUserInput): Async<unit> =
@@ -83,26 +62,23 @@ module EntryPoint =
             let requestCount = float input.Requests.Length
             let progressTick = Math.Round(100.0 / requestCount / stepCount, 3)
 
-            let mutable result = Requests.Result.Success
+            let mutable anyErrorsMet = false
 
             try
-                try
-                    let jobs =
-                        input.Requests
-                        |> Seq.map(fun request -> invokePipelineOnRequestAsync (request) (rootCacheFolder) (input.Progress) (progressTick))
+                let jobs =
+                    input.Requests
+                    |> Seq.map(fun request -> invokePipelineOnRequestAsync (request) (rootCacheFolder) (input.Report.Progress) (progressTick))
 
-                    do! Async.Parallel(jobs, Environment.ProcessorCount) |> Async.Ignore
+                let! jobResults =
+                    Async.Parallel(jobs, Environment.ProcessorCount)
 
-                with
-                | exn ->
-                    printfn $"error ({exn})"
-                    result <- Requests.Result.Failure
+                anyErrorsMet <- (jobResults |> Seq.contains(true))
 
             finally
                 if Directory.Exists(rootCacheFolder) then
                     Directory.Delete(rootCacheFolder, recursive=true)
 
-                input.Finished.Trigger(result)
+                input.Report.Finished.Trigger(anyErrorsMet)
         }
 
     let startWorkingOnComplexUserQueryInputAsync(input: Requests.MangadexQueryInput) =
@@ -157,8 +133,7 @@ module EntryPoint =
             do! startWorkingOnUserInputAsync ({
                 Requests   = requests.ToArray()
                 UserFolder = input.UserFolder
-                Progress   = input.Progress
-                Finished   = input.Finished
+                Report     = input.Report
             })
         }
 

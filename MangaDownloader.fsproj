@@ -53,6 +53,8 @@
         <Compile Include="src/api/WorkContext.fs" />
         <Compile Include="src/api/ImageClient.fs" />
         <Compile Include="src/api/PdfClient.fs" />
+        <Compile Include="src/api/RequestTypes.fs" />
+        <Compile Include="src/api/Reports.fs" />
         <Compile Include="src/api/Main.fs" />
 
         <!-- UI Sources -->
@@ -61,6 +63,7 @@
         <Compile Include="src/PercentageContainer.fs" />
         <Compile Include="src/DataProviderPanel.fs" />
         <Compile Include="src/DataProviderStackPanel.fs" />
+        <Compile Include="src/LogWindow.fs" />
         <Compile Include="src/MainWindow.fs" />
         <Compile Include="src/GlobalAppProperties.fs" />
         <Compile Include="src/Main.fs" />

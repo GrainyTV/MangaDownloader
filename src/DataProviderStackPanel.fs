@@ -45,7 +45,7 @@ type DataProviderStackPanelViewModel(changePanelToEvent: Event<ActivePanel>, ena
     let mutable topLevel: option<TopLevel> = None
 
     let progressChanged = Event<float>()
-    let processFinished = Event<Result>()
+    let processFinished = Event<bool>()
 
     // Title (0)
     // ---
@@ -99,8 +99,7 @@ type DataProviderStackPanelViewModel(changePanelToEvent: Event<ActivePanel>, ena
                         Url   = urlText.Property }
                 |]
                 UserFolder = folder.Value
-                Progress   = progressChanged
-                Finished   = processFinished
+                Report     = { Progress = progressChanged; Finished = processFinished }
             }) |> Async.StartImmediate
 
         else
@@ -114,7 +113,7 @@ type DataProviderStackPanelViewModel(changePanelToEvent: Event<ActivePanel>, ena
 
     let processResultImageSucc = new Bitmap(AssetLoader.Open(Uri("avares://MangaDownloader/assets/img/partypopper-64.png")))
     let processResultImageFail = new Bitmap(AssetLoader.Open(Uri("avares://MangaDownloader/assets/img/warningsign-64.png")))
-    let mutable processResult  = Result.Success
+    let mutable processErrors  = false
 
     let chapterRangeLower      = RefreshProperty<string>("")
     let chapterRangeUpper      = RefreshProperty<string>("")
@@ -138,8 +137,7 @@ type DataProviderStackPanelViewModel(changePanelToEvent: Event<ActivePanel>, ena
             Title        = if not useSiteProvidedTitle.Property then Some(titleText.Property) else None
             Url          = urlText.Property
             UserFolder   = folder.Value
-            Progress     = progressChanged
-            Finished     = processFinished
+            Report       = { Progress = progressChanged; Finished = processFinished }
         }) |> Async.StartImmediate
     )
 
@@ -148,9 +146,9 @@ type DataProviderStackPanelViewModel(changePanelToEvent: Event<ActivePanel>, ena
             Dispatcher.UIThread.Invoke(fun () -> progress.Property <- Math.Min(progress.Property + increaseBy, 100))
         ) progressChanged.Publish
 
-        Event.add (fun result ->
+        Event.add (fun ranIntoAnyErrors ->
             Dispatcher.UIThread.Invoke(fun () ->
-                processResult <- result
+                processErrors <- ranIntoAnyErrors
                 changePanelToEvent.Trigger(ActivePanel.ProcessFinished)
             )
         ) processFinished.Publish
@@ -179,15 +177,13 @@ type DataProviderStackPanelViewModel(changePanelToEvent: Event<ActivePanel>, ena
 
     member self.ProcessResultText
         with get() =
-            match processResult with
-            | Success -> "Success"
-            | Failure -> "Issue detected"
+            if not processErrors then "Success"
+            else "Issue detected"
 
     member self.ProcessResultImage
         with get() =
-            match processResult with
-            | Success -> processResultImageSucc
-            | Failure -> processResultImageFail
+            if not processErrors then processResultImageSucc
+            else processResultImageFail
 
     member self.ChapterRangeLower      = chapterRangeLower
     member self.ChapterRangeUpper      = chapterRangeUpper

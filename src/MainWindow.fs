@@ -62,6 +62,14 @@ type MainWindowViewModel(window: Window, app: Avalonia.Application, player: Audi
             audioToggleLabel.Property <- audioOff
     )
 
+    let logsWindowOpen = CommandAdapter(fun () ->
+        let logWindow = LogWindow()
+
+        logWindow.ShowDialog(window)
+        |> Async.AwaitTask
+        |> Async.StartImmediate
+    )
+
     let quitBtn = CommandAdapter(fun () -> window.Close())
 
     do
@@ -84,6 +92,7 @@ type MainWindowViewModel(window: Window, app: Avalonia.Application, player: Audi
     member self.ThemeSwitchLabel        = themeSwitchLabel
     member self.AudioToggle             = audioToggle
     member self.AudioToggleLabel        = audioToggleLabel
+    member self.LogsWindowOpen          = logsWindowOpen
     member self.QuitBtn                 = quitBtn
 
 type MainWindow() as self =

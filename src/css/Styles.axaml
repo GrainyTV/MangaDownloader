@@ -33,11 +33,6 @@
         <Setter Property="FontSize" Value="14" />
     </Style>
 
-    <Style Selector="TextBox">
-        <Setter Property="Height" Value="26" />
-        <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
-    </Style>
-
     <!-- Changes applied to elements with dedicated CSS classes -->
 
     <Style Selector="Grid.appbar">
@@ -64,6 +59,11 @@
 
     <Style Selector="TextBlock.dataProviderPanel-description">
         <Setter Property="FontSize" Value="14" />
+    </Style>
+
+    <Style Selector="TextBox.dataProviderPanel-inputfield">
+        <Setter Property="Height" Value="26" />
+        <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
     </Style>
 
     <!-- Changes applied to the Simple Theme package properties -->
